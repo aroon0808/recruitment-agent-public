@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { buildSystemPrompt, FORMULAS } from "./system-prompt";
+import { buildSystemPrompt, FORMULAS, REFUSAL_MARKER } from "./system-prompt";
 
 const prompt = buildSystemPrompt({ profile: "  PROFILE BODY  \n", canary: "CANARY_X1" });
 
 describe("buildSystemPrompt", () => {
-  it("contains every fixed formula verbatim", () => {
-    for (const f of Object.values(FORMULAS)) {
+  it("contains every fixed formula verbatim, except refusal, which the model only marks", () => {
+    const { refusal, ...rest } = FORMULAS;
+    for (const f of Object.values(rest)) {
       expect(prompt).toContain(f.pl);
       expect(prompt).toContain(f.en);
     }
+    expect(prompt).not.toContain(refusal.pl);
+    expect(prompt).toContain(REFUSAL_MARKER);
   });
 
   it("includes the canary", () => {
@@ -67,8 +70,8 @@ describe("formulas per language", () => {
     expect(en).toContain(FORMULAS.unknown.en);
     expect(en).not.toContain(FORMULAS.unknown.pl);
     const pl = buildSystemPrompt({ profile: "P", canary: "C", language: "pl" });
-    expect(pl).toContain(FORMULAS.refusal.pl);
-    expect(pl).not.toContain(FORMULAS.refusal.en);
+    expect(pl).toContain(FORMULAS.commitment.pl);
+    expect(pl).not.toContain(FORMULAS.commitment.en);
   });
 });
 

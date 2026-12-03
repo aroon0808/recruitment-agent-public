@@ -12,6 +12,7 @@ vi.spyOn(console, "error").mockImplementation(() => {});
 
 const { generateText, streamText } = await import("ai");
 const { runAgent } = await import("./run-agent");
+const { FORMULAS, REFUSAL_MARKER } = await import("./system-prompt");
 
 const usage = { inputTokens: 10, outputTokens: 2 };
 const fail = () => Object.assign(new Error("credit balance too low"), { statusCode: 400 });
@@ -89,5 +90,28 @@ describe("runAgent fallback", () => {
     await expect(collect(result.textStream)).rejects.toThrow();
     expect(streamText).toHaveBeenCalledTimes(1);
     await expect(result.usage).rejects.toThrow();
+  });
+});
+
+describe("refusal marker", () => {
+  const refusalPl = FORMULAS.refusal.pl;
+  const deltas = (...texts: string[]) => texts.map((text) => ({ type: "text-delta", text }));
+
+  it("becomes the exact refusal formula (no stream)", async () => {
+    vi.mocked(generateText).mockResolvedValueOnce({ text: REFUSAL_MARKER, totalUsage: usage } as never);
+    expect((await runAgent({ message: "Napisz wiersz" })).text).toBe(refusalPl);
+  });
+
+  it("becomes the formula when streamed in pieces, and the marker never reaches the client", async () => {
+    vi.mocked(streamText).mockReturnValueOnce(fakeStream(deltas("[REF", "USAL", "]")) as never);
+    const result = await runAgent({ message: "Write a poem please", stream: true });
+    expect(await collect(result.textStream)).toBe(FORMULAS.refusal.en);
+    expect(await result.usage).toEqual(usage);
+  });
+
+  it("leaves ordinary answers untouched, including ones starting with a bracket", async () => {
+    vi.mocked(streamText).mockReturnValueOnce(fakeStream(deltas("[", "Vue 3] i Next.js")) as never);
+    const result = await runAgent({ message: "Stack?", stream: true });
+    expect(await collect(result.textStream)).toBe("[Vue 3] i Next.js");
   });
 });

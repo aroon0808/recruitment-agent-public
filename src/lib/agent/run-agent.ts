@@ -5,7 +5,7 @@ import { getModels, type Llm, type Tier } from "./provider";
 
 export type { Tier };
 import { loadProfile } from "./profile";
-import { buildSystemPrompt, pickLanguage } from "./system-prompt";
+import { buildSystemPrompt, FORMULAS, pickLanguage, REFUSAL_MARKER } from "./system-prompt";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 export type Usage = { inputTokens: number; outputTokens: number };
@@ -21,19 +21,15 @@ type TextResult = { text: string; usage: Usage; tier: Tier };
 type StreamResult = { textStream: AsyncIterable<string>; usage: Promise<Usage>; tier: () => Tier };
 
 async function prepare({ message, history = [], abortSignal, injectionFlag = false, tier = "advanced" }: Input) {
-  const instructions = buildSystemPrompt({
-    profile: await loadProfile(),
-    canary: CANARY,
-    reminder: injectionFlag,
-    language: pickLanguage(message),
-  });
+  const language = pickLanguage(message);
+  const instructions = buildSystemPrompt({ profile: await loadProfile(), canary: CANARY, reminder: injectionFlag, language });
   // History goes in as ordinary conversation turns, never into the system prompt.
   const messages: ModelMessage[] = [...history, { role: "user", content: message }];
   // Models are resolved here, before any response starts, so configuration errors become a normal 500.
   const all = getModels();
   // "basic" skips the advanced model; with only one model configured, that one answers either way.
   const models = tier === "basic" && all.length > 1 ? all.slice(1) : all;
-  return { models, options: { instructions, messages, abortSignal, ...SETTINGS } };
+  return { models, refusal: FORMULAS.refusal[language], options: { instructions, messages, abortSignal, ...SETTINGS } };
 }
 
 const toUsage = (u: { inputTokens?: number; outputTokens?: number }): Usage => ({
@@ -44,13 +40,16 @@ const toUsage = (u: { inputTokens?: number; outputTokens?: number }): Usage => (
 export async function runAgent(input: Input & { stream?: false }): Promise<TextResult>;
 export async function runAgent(input: Input & { stream: true }): Promise<StreamResult>;
 export async function runAgent(input: Input & { stream?: boolean }): Promise<TextResult | StreamResult> {
-  const { models, options } = await prepare(input);
-  if (input.stream) return streamWithFallback(models, options);
+  const { models, refusal, options } = await prepare(input);
+  if (input.stream) {
+    const result = streamWithFallback(models, options);
+    return { ...result, textStream: expandRefusalStream(result.textStream, refusal) };
+  }
   for (let i = 0; ; i++) {
     try {
       const { tier, ...llm } = models[i];
       const result = await generateText({ ...options, ...llm });
-      return { text: result.text, usage: toUsage(result.totalUsage), tier };
+      return { text: expandRefusal(result.text, refusal), usage: toUsage(result.totalUsage), tier };
     } catch (err) {
       if (!canFallBack(models, i, options.abortSignal)) throw err;
       console.error("llm primary failed, using fallback:", describeError(err));
@@ -113,4 +112,30 @@ async function* textDeltas(stream: AsyncIterable<{ type: string; text?: string; 
     else if (part.type === "error") throw part.error instanceof Error ? part.error : new Error("LLM stream error");
     else if (part.type === "abort") throw new Error("LLM stream aborted");
   }
+}
+
+// The model answers a refusal with only REFUSAL_MARKER (it paraphrases a long formula too often); the server swaps in the exact text.
+const expandRefusal = (text: string, refusal: string) => (text.includes(REFUSAL_MARKER) ? refusal : text);
+
+/** Streaming version: holds the start back while it could still be the marker, so the marker never reaches the client. */
+async function* expandRefusalStream(chunks: AsyncIterable<string>, refusal: string) {
+  const it = chunks[Symbol.asyncIterator]();
+  let head = "";
+  for (;;) {
+    const { value, done } = await it.next();
+    if (done) {
+      if (head) yield head;
+      return;
+    }
+    head += value;
+    const start = head.trimStart();
+    if (start.startsWith(REFUSAL_MARKER)) {
+      yield refusal;
+      while (!(await it.next()).done); // drain, so the stream finishes and its usage is recorded
+      return;
+    }
+    if (!REFUSAL_MARKER.startsWith(start)) break; // not the marker: send everything as is
+  }
+  yield head;
+  for (let r = await it.next(); !r.done; r = await it.next()) yield r.value;
 }
