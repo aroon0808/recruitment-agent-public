@@ -154,7 +154,7 @@ curl -s https://<domain>/api/mcp \
 CLI script only — **there are no administrative HTTP endpoints**. The script reads `.env.local` (point it at the production Redis to issue a token for production).
 
 ```bash
-npm run token:create -- --label "recruiter-company-x" --days 14 [--requests-per-day 200] [--tokens-per-day 200000]
+npm run token:create -- --label "recruiter-company-x" --days 14 [--requests-per-day 200] [--tokens-per-day 200000]   # for evaluators: --tokens-per-day 1000000
 npm run token:list                  # id, label, expiry, revoked — never the tokens themselves
 npm run token:revoke -- --id <id>   # takes effect immediately, also for logged-in browser sessions
 ```
