@@ -1,0 +1,528 @@
+.shell {
+  height: 100%;
+  height: 100dvh; /* follows Safari's collapsing toolbars; 100% is the fallback */
+  display: grid;
+  grid-template-columns: minmax(320px, 38%) 1fr;
+}
+
+/* Left: the agent's "mind" — live network + identity. */
+.mind {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--deep);
+  color: var(--deep-ink);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.mind::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--deep) 15%, transparent 65%);
+}
+
+.identity {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 1.25rem;
+  max-width: 36rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.intro {
+  max-width: 34ch;
+  color: var(--deep-muted);
+  animation: fade 0.8s ease 0.9s both;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--deep-ink);
+  animation: fade 0.8s ease 1.1s both;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--syn);
+}
+
+.status[data-state="thinking"] .dot {
+  background: var(--spark);
+  box-shadow: 0 0 0 0 rgb(var(--syn-spark) / 0.6);
+  animation: ping 1s ease-out infinite;
+}
+
+.status[data-state="answering"] .dot {
+  background: var(--spark);
+}
+
+/* Right: the conversation. */
+.conversation {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.notice {
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+.msg {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  display: table;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry:hover,
+.retry:focus-visible {
+  background: var(--error-bg);
+}
+
+.forward {
+  display: table;
+  margin-top: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: normal;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.forward:hover,
+.forward:focus-visible {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.user {
+  align-self: flex-end;
+  max-width: min(80%, 36rem);
+  padding: 0.65rem 1.05rem;
+  border-radius: 1.2rem 1.2rem 0.35rem 1.2rem;
+  background: var(--ink);
+  color: var(--bg);
+  animation: sent 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.assistant {
+  align-self: flex-start;
+  max-width: 44rem;
+  padding: 0.15rem 0 0.15rem 1.15rem;
+  border-left: 2px solid var(--accent);
+  font-size: 1.03rem;
+  line-height: 1.7;
+  animation: fade 0.4s ease both;
+}
+
+.msgError {
+  align-self: flex-start;
+  max-width: 44rem;
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.6rem 0;
+}
+
+.thinking > span:not(:global(.sr-only)) {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: hop 1.1s ease-in-out infinite;
+}
+
+.thinking > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.thinking > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.empty {
+  margin: auto 0;
+  max-width: 38rem;
+}
+
+.emptyTitle {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.suggestions {
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.suggestion {
+  width: 100%;
+  padding: 0.95rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: color 0.2s ease, padding-left 0.25s ease;
+}
+
+.suggestion:hover:not(:disabled),
+.suggestion:focus-visible {
+  color: var(--accent);
+  padding-left: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+/* one swipeable row on phones instead of three wrapped ones */
+@media (max-width: 520px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+.chip {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.chip:hover:not(:disabled),
+.chip:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.composer {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem) 1.25rem;
+}
+
+.inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inputWrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+
+.input {
+  flex: 1;
+  min-height: 2.6rem;
+  max-height: 10rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  resize: none;
+  field-sizing: content;
+}
+
+.input:focus-visible {
+  box-shadow: none; /* the wrapper shows focus */
+}
+
+.send {
+  flex-shrink: 0;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sent {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.97);
+  }
+}
+
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-0.35rem);
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes ping {
+  to {
+    box-shadow: 0 0 0 0.6rem rgb(var(--syn-spark) / 0);
+  }
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .mind {
+    height: 13rem;
+  }
+
+  .identity {
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .intro {
+    display: none;
+  }
+
+  .mind :global(.wordmark-main) {
+    font-size: 3rem;
+  }
+
+  .mind :global(.wordmark-sub) {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+  }
+}
+
+/* Phones: keep the header and footer short so the conversation gets the screen. */
+@media (max-width: 520px) {
+  .mind {
+    height: 7.5rem;
+  }
+
+  .identity {
+    gap: 0.35rem;
+    padding: 0.9rem 1.1rem;
+  }
+
+  .mind :global(.wordmark-main) {
+    font-size: 2.2rem;
+  }
+
+  .mind :global(.wordmark-sub) {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+  }
+
+  .bar {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+  }
+
+  .notice {
+    flex-basis: 100%;
+    font-size: 0.75rem;
+  }
+
+  .barActions :global(.btn) {
+    padding: 0.35rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .user {
+    max-width: 90%;
+  }
+
+  .composer {
+    gap: 0.4rem;
+    padding: 0.6rem 0.8rem max(0.7rem, env(safe-area-inset-bottom)); /* clear the iPhone home bar */
+  }
+
+  .input {
+    min-height: 2.2rem;
+    font-size: 1rem; /* iOS Safari zooms the page into any field below 16px */
+  }
+
+  .meta {
+    padding: 0 0.3rem;
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  /* maxlength already stops typing; the counter is not worth a second line here */
+  .meta span:last-child {
+    display: none;
+  }
+}
+
+.barActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+/* Model picker: small radio pair in the meta row. */
+.tiers {
+  flex-basis: 100%; /* own row above the privacy note */
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tiersLegend {
+  float: left; /* keeps the legend inline with the options */
+  margin-right: 0.35rem;
+  padding: 0;
+}
+
+.tier {
+  position: relative;
+  min-height: 1.75rem; /* comfortable tap target on phones */
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tier input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tier:has(input:checked) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tier:has(input:focus-visible) {
+  box-shadow: var(--focus);
+}
+
+.tiers:disabled .tier {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.privacy {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.modelNote {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
