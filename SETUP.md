@@ -81,10 +81,9 @@ After each stage: read the diff (`git diff`), run it, and only then commit.
 3. Deploy. Check that production works **and knows the profile** (ask about something from `profile.md`).
 4. Issue tokens for the evaluators with the CLI script (locally, pointing at the production Redis):
    ```bash
-   npm run token:create -- --label "recruiter-company-X" --days 14 --tokens-per-day 1000000
+   npm run token:create -- --label "recruiter-company-X" --days 14
    ```
    The token is shown **once**. Redis keeps only its hash.
-   Each question sends the whole profile (~7k tokens), so the default 200,000 LLM tokens/day is only ~25–30 questions; evaluators running automated tests need more, hence 1,000,000 (~140 questions).
 
 ## Step 5 — Checklist before submitting
 

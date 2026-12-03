@@ -13,7 +13,8 @@ export type TokenRecord = {
 };
 
 export const DEFAULT_DAILY_REQUEST_LIMIT = 200;
-export const DEFAULT_DAILY_TOKEN_LIMIT = 200_000;
+// ~7k tokens per question (whole profile in context) → ~140 questions a day.
+export const DEFAULT_DAILY_TOKEN_LIMIT = 1_000_000;
 
 const TOKEN_PATTERN = /^rk_[A-Za-z0-9_-]{43}$/; // rk_ + 32 bytes base64url
 

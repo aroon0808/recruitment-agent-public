@@ -154,7 +154,7 @@ curl -s https://<domain>/api/mcp \
 CLI script only — **there are no administrative HTTP endpoints**. The script reads `.env.local` (point it at the production Redis to issue a token for production).
 
 ```bash
-npm run token:create -- --label "recruiter-company-x" --days 14 [--requests-per-day 200] [--tokens-per-day 200000]   # for evaluators: --tokens-per-day 1000000
+npm run token:create -- --label "recruiter-company-x" --days 14 [--requests-per-day 200] [--tokens-per-day 1000000]
 npm run token:list                  # id, label, expiry, revoked — never the tokens themselves
 npm run token:revoke -- --id <id>   # takes effect immediately, also for logged-in browser sessions
 ```
@@ -171,7 +171,7 @@ npm run token:revoke -- --id <id>   # takes effect immediately, also for logged-
 | Requests / IP / minute (including failed logins and bad tokens) | 20 | `429` + `Retry-After` |
 | Requests / token / minute | 10 | `429` + `Retry-After` |
 | Requests / token / day | 200 (per token, set by the CLI) | `429` + `Retry-After` |
-| LLM tokens / token / day | 200,000 (per token, set by the CLI) | `503 budget_exhausted` |
+| LLM tokens / token / day | 1,000,000 (per token, set by the CLI) | `503 budget_exhausted` |
 | LLM calls / day, global | 1,000 | `503 budget_exhausted` |
 | Model answer | 600 tokens, 30 s timeout, `temperature` 0.2 (Gemini only; Claude rejects it) | — |
 | Message / history | 2,000 characters / 10 messages × 4,000 | `413 input_too_long` |

@@ -117,7 +117,7 @@ Errors: `400 invalid_request`, `401 unauthorized`, `413 input_too_long`, `429 ra
 |---|---|
 | Requests / token / minute | 10 |
 | Requests / token / day | 200 |
-| LLM tokens / token / day | 200,000 |
+| LLM tokens / token / day | 1,000,000 (~140 questions; the whole profile goes in each time) |
 | Requests / IP / minute (including failed logins) | 20 |
 | LLM requests / day, global (safety cap) | 1,000 |
 | Answer `maxOutputTokens` | 600 |

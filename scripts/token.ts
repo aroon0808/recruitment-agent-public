@@ -1,6 +1,6 @@
 // Token administration — CLI only, there are deliberately no admin HTTP endpoints.
 // Usage:
-//   npm run token:create -- --label "recruiter-x" --days 14 [--requests-per-day 200] [--tokens-per-day 200000]
+//   npm run token:create -- --label "recruiter-x" --days 14 [--requests-per-day 200] [--tokens-per-day 1000000]
 //   npm run token:list
 //   npm run token:revoke -- --id <id>
 import { parseArgs } from "node:util";
