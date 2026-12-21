@@ -103,6 +103,7 @@ curl -s -X POST https://<domain>/api/v1/chat \
 - `model` (optional): `"advanced"` (default) or `"basic"`; the response says which model actually answered (`basic` when the advanced one failed).
 - `"stream": true` → `text/event-stream`: `delta {text}` events, then `done {usage, limits, model}` or `error {error:{code,message}}` (after `error`, discard the text received so far).
 - Errors: `{ "error": { "code", "message" } }` — `400 invalid_request`, `401 unauthorized`, `413 input_too_long`, `429 rate_limited` (+ `Retry-After`), `503 budget_exhausted`, `500 internal_error`.
+- Limits: 10 requests/minute per token, 20/minute per IP, 200/day per token — on `429` wait `Retry-After` seconds (details: [Limits and costs](#limits-and-costs)).
 - Full contract: `GET /api/v1/openapi.json` (OpenAPI 3.1).
 
 ## MCP

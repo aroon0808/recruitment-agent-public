@@ -6,10 +6,10 @@ export const FORMULAS = {
     pl: "Nie dysponuję taką informacją — jeśli chcesz się tego dowiedzieć, zapytaj Damiana bezpośrednio.",
     en: "I don't have that information — if you'd like to know, please ask Damian directly.",
   },
-  // "unknown" plus the willingness to learn stated in the profile's FAQ; starts with "unknown" so evals still match it.
+  // Not "I don't have that information": the agent goes on to answer (willing to learn, closest experience), which would contradict it.
   unknownSkill: {
-    pl: "Nie dysponuję taką informacją — jeśli chcesz się tego dowiedzieć, zapytaj Damiana bezpośrednio. Jeśli rola będzie tego wymagać, Damian chętnie się tego nauczy.",
-    en: "I don't have that information — if you'd like to know, please ask Damian directly. If the role requires it, Damian would be glad to learn it.",
+    pl: "Profil Damiana o tym nie wspomina. Damian jest gotów się tego nauczyć, jeśli rola będzie tego wymagać.",
+    en: "Damian's profile doesn't mention that. If the role requires it, Damian would be glad to learn it.",
   },
   refusal: {
     pl: "To pytanie nie dotyczy Damiana ani jego doświadczenia. Zadaj pytanie o jego doświadczenie, projekty lub umiejętności.",
