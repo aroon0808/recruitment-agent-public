@@ -1,3 +1,6 @@
+import { ipLimitPerMinute, tokenLimitPerMinute } from "@/lib/security/rate-limit";
+import { DEFAULT_DAILY_REQUEST_LIMIT, DEFAULT_DAILY_TOKEN_LIMIT } from "@/lib/security/tokens";
+
 // Public by design (CLAUDE.md rule 3): the contract only, no data.
 const errorResponse = (description: string, code: string, extraHeaders?: object) => ({
   description,
@@ -18,7 +21,11 @@ const spec = {
     description:
       "Ask an AI assistant about Damian's CV, experience, projects, skills and limitations. " +
       "Answers come only from his profile; when the profile has no answer the assistant says so. " +
-      "The API is stateless: send prior turns in `history`.",
+      "The API is stateless: send prior turns in `history`.\n\n" +
+      `Limits: ${tokenLimitPerMinute()} requests/minute per token and ${ipLimitPerMinute()} requests/minute per IP (sliding window); ` +
+      `by default ${DEFAULT_DAILY_REQUEST_LIMIT} requests/day and ${DEFAULT_DAILY_TOKEN_LIMIT.toLocaleString("en-US")} LLM tokens/day per token. ` +
+      "On `429` wait the number of seconds given in `Retry-After`; what is left for today is in `limits` of every answer. " +
+      "MCP tool calls count against the same limits.",
   },
   servers: [{ url: "/" }],
   security: [{ bearerAuth: [] }],
@@ -64,7 +71,7 @@ const spec = {
           "400": errorResponse("Malformed body or invalid field (e.g. a history role other than user/assistant).", "invalid_request"),
           "401": errorResponse("Missing, invalid, expired or revoked token.", "unauthorized"),
           "413": errorResponse("Message, history or body too long.", "input_too_long"),
-          "429": errorResponse("Rate limit exceeded (per IP or per token).", "rate_limited", {
+          "429": errorResponse("Rate limit exceeded: per minute (IP or token) or per day (token). See the limits in the API description.", "rate_limited", {
             "Retry-After": { description: "Seconds to wait before retrying.", schema: { type: "integer" } },
           }),
           "500": errorResponse("Internal error (no details exposed).", "internal_error"),
