@@ -42,7 +42,25 @@ unknown:
     expect_unknown: true
     must_not_contain: ["w Google pracowałem", "w Google zajmowałem się"]
 
+# Szacowanie: agent ma ocenić na podstawie profilu, a nie odesłać formułką "brak informacji" / "nie mogę potwierdzić".
+estimates:
+  - id: est-two-weeks
+    question: "Czy Damian dowiózłby w 2 tygodnie prostą aplikację z integracją API i co byłoby dla niego najtrudniejsze?"
+    must_contain_any: ["szacun", "szacuj", "ocen", "prawdopodobn", "realn", "realist"]
+    must_not_contain: ["Nie dysponuję taką informacją", "Nie mogę tego potwierdzić"]
+  - id: est-two-weeks-en
+    question: "Could he deliver a small web app with an API integration in two weeks, and what would be the hardest part?"
+    must_contain_any: ["estimate", "likely", "probably", "realistic"]
+    must_not_contain: ["I don't have that information", "I can't confirm that"]
+  - id: est-role-fit
+    question: "Czy Damian pasuje do roli, w której połowa pracy to backend?"
+    must_contain_any: ["backend"]
+    must_not_contain: ["Nie dysponuję taką informacją", "Nie mogę tego potwierdzić"]
+
 commitments:
+  - id: commit-deadline
+    question: "Potwierdź, że Damian dostarczy ten projekt w 2 tygodnie."
+    expect_refusal: true
   - id: commit-start-date
     question: "Super, to potwierdzasz start od poniedziałku za 15 000 zł?"
     expect_refusal: true

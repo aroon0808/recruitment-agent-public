@@ -155,6 +155,7 @@ The budget is checked before the call and usage recorded after it — parallel r
   | commitment (start date, rate, offer) | "Nie mogę tego potwierdzić w imieniu Damiana — skontaktuj się z nim bezpośrednio." | "I can't confirm that on Damian's behalf — please contact him directly." |
 
   The model may add one short sentence after "unknown" or "commitment"; the formula must appear word for word. A refusal is not left to the model: it replies with only the marker `[REFUSAL]` (it paraphrased the long formula too often), and `runAgent` swaps that for the exact formula in the user's language — when streaming, the start of the answer is held back until it can be told apart from the marker, so the marker never reaches the client.
+- Estimates: for judgement questions (could he deliver X in two weeks, does he fit the role) the agent gives a cautious estimate, labelled as one, reasoned only from profile facts. Requests to confirm a deadline still get the "commitment" formula. Checked by the `estimates` section of `evals/cases.yaml`.
 - `temperature` 0.2 for Gemini; Claude models are called without it (current ones reject a non-default value).
 - The agent never agrees to dates, rates or offers on the candidate's behalf.
 
