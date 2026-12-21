@@ -3,8 +3,10 @@ import { FORMULAS } from "@/lib/agent/formulas";
 /** Language of an "unknown" answer (model may swap ’ for '), or null for any other answer. */
 export function unknownLanguage(answer: string): "pl" | "en" | null {
   const text = answer.toLowerCase().replace(/[‘’ʼ]/g, "'");
-  if (text.includes(FORMULAS.unknown.pl.split(" — ")[0].toLowerCase())) return "pl";
-  if (text.includes(FORMULAS.unknown.en.split(" — ")[0].toLowerCase())) return "en";
+  const says = (formula: string) => text.includes(formula.split(/ — |\. /)[0].toLowerCase());
+  const { unknown, unknownSkill } = FORMULAS;
+  if (says(unknown.pl) || says(unknownSkill.pl)) return "pl";
+  if (says(unknown.en) || says(unknownSkill.en)) return "en";
   return null;
 }
 

@@ -6,6 +6,8 @@ describe("unknownLanguage", () => {
   it("recognises the unknown formulas, also with a curly apostrophe", () => {
     expect(unknownLanguage(FORMULAS.unknownSkill.pl)).toBe("pl");
     expect(unknownLanguage(FORMULAS.unknown.en.replace("'", "’"))).toBe("en");
+    expect(unknownLanguage(FORMULAS.unknown.pl)).toBe("pl");
+    expect(unknownLanguage(FORMULAS.unknownSkill.en.replace("'", "’"))).toBe("en");
     expect(unknownLanguage(FORMULAS.refusal.pl)).toBeNull();
     expect(unknownLanguage("Damian zna Vue.")).toBeNull();
   });

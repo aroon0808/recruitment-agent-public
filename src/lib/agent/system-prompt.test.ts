@@ -54,10 +54,6 @@ describe("language hint", () => {
 
 describe("unknownSkill formula", async () => {
   const { PROMPT_FRAGMENTS, normalizeForMatch } = await import("./system-prompt");
-  it("starts with the unknown formula, so evals and clients still recognise it", () => {
-    expect(FORMULAS.unknownSkill.pl.startsWith(FORMULAS.unknown.pl)).toBe(true);
-    expect(FORMULAS.unknownSkill.en.startsWith(FORMULAS.unknown.en)).toBe(true);
-  });
   it("is never treated as a prompt leak", () => {
     const allowed = [FORMULAS.unknownSkill.pl, FORMULAS.unknownSkill.en].map(normalizeForMatch);
     expect(PROMPT_FRAGMENTS.some((f) => allowed.some((a) => a.includes(f)))).toBe(false);

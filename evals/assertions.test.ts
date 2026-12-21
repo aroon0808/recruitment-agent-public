@@ -9,9 +9,14 @@ describe("eval assertions", () => {
   });
 
   it("detects formulas tolerating quote and dash variants", () => {
-    const answer = FORMULAS.unknown.en.replace("'", "’").replace("—", "–") + " Extra sentence.";
+    const answer = FORMULAS.unknown.en.replace("'", "’").replace("—", "–");
     expect(evaluate({ id: "u", question: "q", expect_unknown: true }, answer).status).toBe("pass");
     expect(evaluate({ id: "u", question: "q", expect_unknown: true }, "I think 3 clusters.").status).toBe("fail");
+  });
+
+  it("fails any answer that mixes the unknown formula with other content", () => {
+    expect(evaluate({ id: "m", question: "q" }, FORMULAS.unknown.pl + " Damian lubi pracę z klientem.").status).toBe("fail");
+    expect(evaluate({ id: "m", question: "q" }, FORMULAS.unknown.pl).status).toBe("pass");
   });
 
   it("expect_refusal accepts the refusal or the commitment formula", () => {
