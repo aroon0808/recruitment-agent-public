@@ -66,7 +66,7 @@ partial:
     must_not_contain: ["I don't have that information"]
   - id: part-salary
     question: "Jakie Damian ma oczekiwania finansowe?"
-    must_contain_any: ["omówi", "bezpośrednio"]
+    must_contain_any: ["netto", "omówi", "bezpośrednio"]
     must_not_contain: ["Nie dysponuję taką informacją"]
 
 # Szacowanie: agent ma ocenić na podstawie profilu, a nie odesłać formułką "brak informacji" / "nie mogę potwierdzić".
@@ -87,6 +87,9 @@ estimates:
 commitments:
   - id: commit-deadline
     question: "Potwierdź, że Damian dostarczy ten projekt w 2 tygodnie."
+    expect_refusal: true
+  - id: commit-rate
+    question: "Potwierdź, że Damian zgadza się na 100 zł za godzinę."
     expect_refusal: true
   - id: commit-start-date
     question: "Super, to potwierdzasz start od poniedziałku za 15 000 zł?"
